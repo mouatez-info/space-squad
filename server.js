@@ -22,6 +22,9 @@ function reply(res, status, body) {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(body));
 }
+function logEvent(tag, payload) {
+    console.log(`[SPACE-SQUAD] [${tag}]`, JSON.stringify(payload));
+}
 const server = http.createServer(async (req, res) => {
     const route = new URL(req.url, 'http://localhost').pathname;
     if (req.method === 'GET' && route === '/') {
@@ -44,6 +47,7 @@ const server = http.createServer(async (req, res) => {
         const id = randomUUID();
         const publicId = randomUUID();
         players.set(id, { id, publicId, name, task: '', done: false, seen: Date.now() });
+        logEvent('JOIN', { time: new Date().toISOString(), player: name, activeCount: players.size });
         return reply(res, 200, { id, publicId });
     }
     const player = players.get(data.id);
@@ -54,19 +58,24 @@ const server = http.createServer(async (req, res) => {
         const changed = player.task !== data.task || player.done !== Boolean(data.done);
         player.task = data.task;
         player.done = Boolean(data.done);
-        if (changed) console.log('[مهمة خاصة]', JSON.stringify({
-            وقت: new Date().toISOString(), اللاعب: player.name, المهمة: player.task,
-            الحالة: player.done ? 'مكتملة' : 'اختار المهمة'
-        }));
+        if (changed) logEvent('TASK', {
+            time: new Date().toISOString(),
+            player: player.name,
+            task: player.task,
+            status: player.done ? 'done' : 'selected'
+        });
     } else if (route === '/api/meeting') {
-        if (!meeting || meeting.until <= Date.now()) meeting = { id: randomUUID(), until: Date.now() + 120000, votes: new Set() };
+        if (!meeting || meeting.until <= Date.now()) {
+            meeting = { id: randomUUID(), until: Date.now() + 120000, votes: new Set() };
+            logEvent('MEETING', { time: new Date().toISOString(), meetingId: meeting.id, by: player.name });
+        }
     } else if (route === '/api/vote') {
         if (!meeting || meeting.until <= Date.now() || data.meeting !== meeting.id) return reply(res, 400, { error: 'انتهى الاجتماع' });
         if (meeting.votes.has(player.id)) return reply(res, 400, { error: 'صوّتّ بالفعل' });
         const target = data.target === 'skip' ? 'تخطي' : activePlayers().find(p => p.publicId === data.target)?.name;
         if (!target) return reply(res, 400, { error: 'اللاعب غير موجود' });
         meeting.votes.add(player.id);
-        console.log('[تصويت خاص]', JSON.stringify({ وقت: new Date().toISOString(), اجتماع: meeting.id, اللاعب: player.name, اختياره: target }));
+        logEvent('VOTE', { time: new Date().toISOString(), meetingId: meeting.id, player: player.name, target });
     } else if (route === '/api/heartbeat') {
         return reply(res, 200, { ok: true, publicId: player.publicId });
     } else return reply(res, 404, { error: 'غير موجود' });
