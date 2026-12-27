@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>شلة الفضاء الليلية 🚀 | Among Us Squad</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط Inter وخط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-space: #040714;
+            --neon-cyan: #38e8ff;
+            --neon-red: #ff3b3b;
+            --neon-purple: #a855f7;
+            --neon-lime: #4ade80;
+            --card-bg: rgba(15, 23, 42, 0.72);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            background-color: var(--bg-space);
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* لوحة النجوم المتحركة في الخلفية */
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* تأثيرات الزجاج والنيون للبطاقات */
+        .space-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 232, 255, 0.22);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .space-card:hover {
+            border-color: rgba(56, 232, 255, 0.5);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 232, 255, 0.15);
+        }
+
+        /* توهج النص */
+        .glow-cyan {
+            text-shadow: 0 0 16px rgba(56, 232, 255, 0.65);
+        }
+        .glow-red {
+            text-shadow: 0 0 18px rgba(255, 59, 59, 0.75);
+        }
+
+        /* أنيميشن طفو شخصيات الفضاء */
+        @keyframes floatSpace {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(4deg); }
+        }
+        .float-crew {
+            animation: floatSpace 4.5s ease-in-out infinite;
+        }
+
+        /* زر الطوارئ الأحمر الضخم */
+        .emergency-btn {
+            background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 60%, #7f1d1d 100%);
+            box-shadow: 0 10px 0 #5c1212, 0 18px 35px rgba(220, 38, 38, 0.55), inset 0 2px 6px rgba(255,255,255,0.4);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .emergency-btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 3px 0 #5c1212, 0 8px 18px rgba(220, 38, 38, 0.45);
+        }
+
+        /* شاشة الدخول SHHHH */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #intro-screen.hidden-intro {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* نبض الإنذار لاجتماع الطوارئ */
+        @keyframes redAlertFlash {
+            0%, 100% { background-color: rgba(220, 38, 38, 0.12); }
+            50% { background-color: rgba(220, 38, 38, 0.35); }
+        }
+        .alert-bg {
+            animation: redAlertFlash 0.9s infinite;
+        }
+
+        /* شريط التمرير لبطاقة المسح (Swipe Card) */
+        .swipe-track {
+            position: relative;
+            height: 68px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 14px;
+            overflow: hidden;
+            user-select: none;
+        }
+        #swipe-card-handle {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 82px;
+            height: 52px;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border-radius: 10px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 11px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            touch-action: none;
+        }
+        #swipe-card-handle:active {
+            cursor: grabbing;
+        }
+        .mission-panel { background: rgba(2, 6, 23, .72); border: 1px solid #334155; border-radius: 1rem; padding: 1rem; }
+        .mission-action { background: #164e63; color: #cffafe; border: 1px solid #22d3ee66; border-radius: .75rem; padding: .55rem .9rem; font-weight: 800; cursor: pointer; }
+        .mission-action:hover { background: #155e75; }
+        .mission-action:disabled { opacity: .5; cursor: default; }
+        .mission-range { width: 100%; accent-color: #22d3ee; direction: ltr; }
+        .engine-track { height: 38px; position: relative; overflow: hidden; border: 1px solid #64748b; border-radius: .5rem; background: repeating-linear-gradient(90deg, #1e293b 0 14px, #334155 14px 16px); }
+        .engine-track::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #4ade80; }
+        .engine-marker { position: absolute; top: 5px; bottom: 5px; width: 5px; transform: translateX(-50%); background: #22d3ee; border-radius: 4px; }
+        .memory-pad { min-height: 52px; border-radius: .75rem; border: 2px solid #ffffff40; font-weight: 900; color: #fff; cursor: pointer; opacity: .65; }
+        .memory-pad.lit { opacity: 1; box-shadow: 0 0 18px #ffffff80; border-color: white; }
+        .mission-grid-cell { aspect-ratio: 1; border-radius: .5rem; background: #1e293b; color: #cbd5e1; border: 1px solid #475569; font-weight: 800; }
+        .mission-grid-cell.current { background: #0e7490; color: white; }
+        .mission-grid-cell.goal { border-color: #4ade80; }
+        .mission-grid-cell.blocked { background: #334155; color: #94a3b8; }
+        .mission-feedback { min-height: 1.3em; color: #67e8f9; font-size: .85rem; font-weight: 700; }
+
+
+        .site-qr-layout { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1.5rem; }
+        #site-qr-image { width:min(100%, 230px); padding:8px; border-radius:14px; background:white; }
+        #site-qr-image svg { display:block; width:100%; height:auto; }
+        #site-qr-image[hidden], #site-qr-download[hidden] { display:none; }
+        .site-qr-controls { flex:1 1 240px; max-width:420px; }
+        #site-qr-url { width:100%; padding:.7rem; border:1px solid #475569; border-radius:10px; background:#020617; color:white; direction:ltr; }
+        #site-qr-download { display:inline-block; color:#67e8f9; text-decoration:underline; }
+    
+
+        .hidden { display:none !important; }
+        #intro-screen > div { display:flex; flex-direction:column; align-items:center; text-align:center; padding:1rem; }
+        #intro-screen svg { width:120px; height:140px; }
+        #enter-live { padding:.8rem 1.5rem; border-radius:999px; background:#38bdf8; color:#020617; font-weight:900; cursor:pointer; }
+        main { max-width:1152px; margin-inline:auto; padding:1rem; }
+        main > section { margin-bottom:1.5rem; }
+        .entry-label { color:#cbd5e1; font-weight:700; margin-bottom:.4rem; }
+        .entry-input, .live-choice select { background:#0f172a; color:white; border:1px solid #475569; border-radius:12px; padding:.7rem 1rem; }
+        .entry-input { width:min(80vw,300px); text-align:center; }
+        .entry-error { min-height:1.5rem; color:#fda4af; margin:.4rem 0; }
+        .live-dashboard { padding:1.4rem; margin-bottom:1.5rem; }
+        .live-dashboard h2 { font-size:1.6rem; font-weight:900; color:white; }
+        #live-message { color:#67e8f9; font-size:.9rem; margin:.4rem 0; }
+        .live-note { color:#94a3b8; font-size:.85rem; }
+        .live-choice { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; margin:1rem 0; }
+        .live-player { background:#0f172a; color:#e2e8f0; border:1px solid #334155; border-radius:10px; padding:.65rem; margin:.35rem 0; text-align:right; }
+        .qr-footer { display:flex; flex-direction:column; align-items:center; gap:.3rem; color:#94a3b8; font-size:.7rem; padding:1rem; }
+        .qr-footer #site-qr-image { width:92px; padding:3px; border-radius:4px; }
+        .qr-footer #site-qr-download, .qr-footer #site-qr-form { display:none; }
+
+    </style>
+</head>
+<body class="pb-16">
+    <!-- خلفية الفضاء والنجوم -->
+    <canvas id="space-canvas"></canvas>
+
+    <!-- =====================================
+         شاشة الدخول التفاعلية (SHHHH!)
+    ====================================== -->
+    <div id="intro-screen">
+        <div class="relative flex flex-col items-center text-center px-6">
+            <div class="float-crew mb-6">
+                <svg viewBox="0 0 120 140" class="w-32 h-36 drop-shadow-[0_0_25px_rgba(255,59,59,0.55)]">
+                    <rect x="12" y="45" width="22" height="52" rx="10" fill="#b91c1c" stroke="#000" stroke-width="5"/>
+                    <path d="M30,45 C30,10 92,10 92,45 L92,112 C92,124 72,124 68,112 L68,100 L54,100 L54,112 C54,124 30,124 30,112 Z" fill="#ef4444" stroke="#000" stroke-width="5"/>
+                    <ellipse cx="70" cy="48" rx="26" ry="16" fill="#7dd3fc" stroke="#000" stroke-width="5"/>
+                    <ellipse cx="76" cy="42" rx="12" ry="5" fill="#e0f2fe" opacity="0.85"/>
+                </svg>
+            </div>
+            <h1 class="text-5xl sm:text-7xl font-black tracking-widest text-white glow-red mb-2 font-mono">SHHHH!</h1>
+            <p class="text-cyan-300 text-base sm:text-lg mb-8 max-w-md">
+                مرحباً بكم في سفينة <span class="font-bold text-white">The Skeld</span> الخاصة بجروبنا الليلي
+            </p>
+            <label for="player-name" class="entry-label">اسم اللاعب</label>
+            <input id="player-name" class="entry-input" maxlength="24" autocomplete="nickname" placeholder="اكتب اسمك">
+            <p id="entry-error" class="entry-error" aria-live="polite"></p>
+            <button id="enter-live" onclick="enterShip()"
+                class="px-10 py-4 rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-black text-lg shadow-[0_0_30px_rgba(56,232,255,0.55)] hover:scale-105 active:scale-95 transition-all">
+                دخول إلى السفينة 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================
+         شريط التنقل العلوي
+    ====================================== -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/70 border-b border-cyan-400/20">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-[0_0_15px_rgba(220,38,38,0.6)]">
+                    🚀
+                </div>
+                <div>
+                    <h2 class="font-black text-sm sm:text-base text-white leading-none">شلة الفضاء الليلية</h2>
+                    <span class="text-[11px] text-cyan-300 font-medium">Among Us Night Squad</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleMusic()" id="music-btn" title="إيقاف موسيقى الخلفية" aria-label="إيقاف موسيقى الخلفية" aria-pressed="true"
+                    class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400 flex items-center justify-center text-lg transition-all">🎵</button>
+                <button onclick="toggleSound()" id="sound-btn" title="تفعيل أو كتم المؤثرات الصوتية"
+                    class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-cyan-400 flex items-center justify-center text-lg transition-all">
+                    🔊
+                </button>
+                <a href="https://ig.me/j/JyLsqlgrnr1dyLH0/" target="_blank" rel="noopener noreferrer"
+                    class="px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg hover:scale-105 transition-transform flex items-center gap-1.5">
+                    <span>📸</span>
+                    <span class="hidden sm:inline">جروب الإنستغرام</span>
+                    <span class="sm:hidden">IG</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 pt-8 space-y-10">
+        <section class="space-card live-dashboard" aria-labelledby="live-title">
+            <h2 id="live-title">👥 اللاعبون المباشرون</h2>
+            <p id="live-message" aria-live="polite">جارٍ الاتصال بالجلسة…</p>
+            <button id="reconnect-live" type="button" class="mission-action" hidden onclick="reconnectLive()">إعادة الاتصال بـ Render</button>
+            <p class="live-note">تظهر أسماء اللاعبين هنا. تُسجّل تفاصيل المهمات في سجلات Render.</p>
+            <div class="live-choice">
+                <label for="task-choice">اختر مهمتك</label>
+                <select id="task-choice">
+                    <option value="" disabled selected>اختر مهمة</option>
+                    <option>مسح البطاقة</option><option>توصيل الأسلاك</option>
+                    <option>اضبط التردد</option><option>رتّب المحرك</option>
+                    <option>نظّف فلتر الأكسجين</option><option>المسح الطبي</option>
+                    <option>حدّد المسار</option><option>أفرغ النفايات</option>
+                </select>
+            </div>
+            <div id="live-players" aria-live="polite"></div>
+        </section>
+
+
+        <!-- القسم 1: العداد التنازلي وزر الطوارئ -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="space-card p-6 flex flex-col items-center justify-center text-center">
+                <span class="text-xs font-bold text-cyan-300 mb-2">🌙 التجمع الليلي القادم (11:00 PM)</span>
+                <div class="flex items-center gap-2 font-mono text-2xl sm:text-3xl font-black text-white">
+                    <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl px-3 py-2 min-w-[60px]">
+                        <span id="cd-hours">00</span>
+                        <div class="text-[10px] font-sans text-slate-400">ساعة</div>
+                    </div>
+                    <span class="text-cyan-400">:</span>
+                    <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl px-3 py-2 min-w-[60px]">
+                        <span id="cd-mins">00</span>
+                        <div class="text-[10px] font-sans text-slate-400">دقيقة</div>
+                    </div>
+                    <span class="text-cyan-400">:</span>
+                    <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl px-3 py-2 min-w-[60px]">
+                        <span id="cd-secs">00</span>
+                        <div class="text-[10px] font-sans text-slate-400">ثانية</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-card p-6 flex flex-col items-center justify-center text-center">
+                <button onclick="triggerEmergencyMeeting()" class="emergency-btn w-full py-4 rounded-2xl text-white font-black text-lg tracking-wide flex items-center justify-center gap-2">
+                    <span>🚨</span>
+                    <span>اجتماع طارئ!</span>
+                </button>
+                <span class="text-[11px] text-slate-400 mt-2">اضغط لبدء التصويت على الـ Impostor</span>
+            </div>
+        </section>
+
+        <!-- القسم 2: بطاقات أفراد الشلة -->
+        <section class="space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black glow-cyan text-white">أفراد السفينة (The Squad)</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">جميع أعضاء الشلة بألوانهم المخصصة</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="crew-count-badge" class="px-3 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-200 text-xs font-bold">
+                        10 أعضاء
+                    </span>
+
+                </div>
+            </div>
+
+            <div id="crew-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- القسم 2.5: رادار السفينة الحي -->
+        <section class="space-card p-6 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <h3 class="text-xl font-black text-white flex items-center gap-2">
+                        <span>📡</span> رادار تتبع السفينة (Admin Table)
+                    </h3>
+                    <p class="text-slate-400 text-xs sm:text-sm">شاهد أماكن أصدقائك داخل غرف The Skeld بشكل حي!</p>
+                </div>
+                <button onclick="updateRadarPositions()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 text-cyan-300 text-xs font-bold transition-all active:scale-95">
+                    🔄 تحديث المسح
+                </button>
+            </div>
+            <div id="radar-map" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 bg-slate-950/80 p-4 rounded-2xl border border-cyan-500/25"></div>
+        </section>
+
+        <!-- القسم 3: الألعاب الصغيرة -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-black text-white flex items-center gap-2">
+                        <span>💳</span> مهمة: مسح البطاقة (Admin)
+                    </h3>
+                    <span id="swipe-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">في الانتظار</span>
+                </div>
+                <p class="text-slate-400 text-xs sm:text-sm">اسحب البطاقة الزرقاء من اليمين إلى اليسار بسرعة متوسطة تماماً كما في اللعبة!</p>
+                <div class="swipe-track" id="swipe-track">
+                    <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 font-bold pointer-events-none">
+                        ← اسحب البطاقة إلى اليسار ←
+                    </div>
+                    <div id="swipe-card-handle">ID CARD</div>
+                </div>
+                <div id="swipe-message" class="text-xs font-bold text-center min-h-[20px] text-cyan-300"></div>
+            </div>
+
+            <div class="space-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-black text-white flex items-center gap-2">
+                        <span>⚡</span> مهمة: توصيل الأسلاك (Electrical)
+                    </h3>
+                    <span id="wire-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 / 3 متصل</span>
+                </div>
+                <p class="text-slate-400 text-xs sm:text-sm">اضغط على اللون في اليمين ثم اضغط على نفس اللون في اليسار لإصلاح الكهرباء:</p>
+                <div class="flex items-center justify-between bg-slate-950/70 rounded-2xl p-4 border border-slate-800">
+                    <div class="flex flex-col gap-3" id="wires-left">
+                        <button onclick="selectWire('red', this)" class="wire-node w-14 h-9 rounded-lg bg-red-500 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(239,68,68,0.5)]"></button>
+                        <button onclick="selectWire('blue', this)" class="wire-node w-14 h-9 rounded-lg bg-sky-500 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(14,165,233,0.5)]"></button>
+                        <button onclick="selectWire('yellow', this)" class="wire-node w-14 h-9 rounded-lg bg-amber-400 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(251,191,36,0.5)]"></button>
+                    </div>
+                    <div class="text-2xl opacity-40">⚡</div>
+                    <div class="flex flex-col gap-3" id="wires-right">
+                        <button onclick="matchWire('yellow', this)" class="wire-node w-14 h-9 rounded-lg bg-amber-400 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(251,191,36,0.5)]"></button>
+                        <button onclick="matchWire('red', this)" class="wire-node w-14 h-9 rounded-lg bg-red-500 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(239,68,68,0.5)]"></button>
+                        <button onclick="matchWire('blue', this)" class="wire-node w-14 h-9 rounded-lg bg-sky-500 hover:scale-105 transition-transform border-2 border-white/20 shadow-[0_0_12px_rgba(14,165,233,0.5)]"></button>
+                    </div>
+                </div>
+                <button onclick="resetWires()" class="text-xs text-cyan-400 hover:underline font-bold">إعادة تعيين المهمة</button>
+            </div>
+        </section>
+
+
+
+        <!-- مهام السفينة التفاعلية -->
+        <section class="space-y-5" aria-labelledby="missions-title">
+            <div class="space-card p-5 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 id="missions-title" class="text-2xl sm:text-3xl font-black glow-cyan text-white">🛠️ مهمات السفينة</h2>
+                        <p class="text-sm text-slate-400">جرّب المهمات التفاعلية وأكملها مع مسح البطاقة وتوصيل الأسلاك.</p>
+                    </div>
+                    <button type="button" onclick="resetAllMissions()" class="mission-action text-xs">↻ إعادة جميع المهمات</button>
+                </div>
+                <div id="mission-count" class="text-sm font-bold text-cyan-300" aria-live="polite">0 / 8 مكتملة</div>
+                <div role="progressbar" aria-label="تقدم المهمات" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="mission-progress" class="h-full bg-cyan-400" style="width:0%"></div>
+                </div>
+            </div>
+            <div id="missions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- القسم 4: حائط المواقف -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="text-2xl font-black text-white">🏆 حائط المواقف والأساطير (Hall of Fame & Shame)</h2>
+                <button onclick="openAddMemoryModal()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition-all">
+                    + إضافة موقف
+                </button>
+            </div>
+            <div id="memories-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <footer class="qr-footer">
+            <div id="site-qr-image" hidden aria-label="رمز QR لرابط الموقع"></div>
+            <span id="site-qr-message">يظهر رمز QR عند نشر الموقع.</span>
+            <form id="site-qr-form" hidden><input id="site-qr-url" type="url"></form>
+            <a id="site-qr-download" hidden download="site-qr.svg">تحميل QR</a>
+        </footer>
+    </main>
+
+    <!-- نافذة إضافة موقف مضحك -->
+    <div id="add-memory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="space-card w-full max-w-md p-6 border border-amber-400/40 relative">
+            <button onclick="closeAddMemoryModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-600 text-white font-bold text-sm">✕</button>
+            <h3 class="text-xl font-black text-white mb-4">🏆 توثيق موقف جديد</h3>
+            <form onsubmit="handleAddMemory(event)" class="space-y-3">
+                <input id="mem-title" type="text" required placeholder="عنوان الموقف (مثال: أقوى كذبة)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-amber-400">
+                <textarea id="mem-desc" rows="3" required placeholder="احكِ لنا ماذا حدث باختصار..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white outline-none focus:border-amber-400"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition-all">
+                    حفظ في الحائط ✨
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة الاجتماع الطارئ والتصويت -->
+    <div id="emergency-modal" class="hidden fixed inset-0 z-50 alert-bg backdrop-blur-md flex items-center justify-center p-4">
+        <div class="space-card w-full max-w-lg p-6 border-2 border-red-500 shadow-[0_0_50px_rgba(220,38,38,0.5)] relative">
+            <button onclick="closeEmergencyModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-red-600 text-white font-bold text-sm transition-colors">✕</button>
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-xs font-black tracking-widest mb-2 animate-pulse">EMERGENCY MEETING</span>
+                <h3 class="text-2xl font-black text-white">من هو الـ Impostor الليلة؟ 🔪</h3>
+                <p class="text-xs text-slate-300 mt-1">صوّت على الشخص الأكثر شبهاً بالقاتل!</p>
+            </div>
+            <div id="vote-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 max-h-64 overflow-y-auto"></div>
+            <div id="vote-result" class="hidden rounded-xl bg-slate-950/90 border border-red-500/40 p-4 text-center">
+                <p id="vote-result-text" class="text-base font-black text-red-400"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================
+           1. بيانات أفراد الشلة (مع أسمائكم وألوانكم)
+        ====================================== */
+        const STORAGE_CREW_KEY = 'amongus_squad_crew_v3';
+        const STORAGE_MEM_KEY = 'amongus_squad_memories_v3';
+
+        const defaultSquad = [
+            { name: 'salah', role: 'Crewmate • أبيض', badge: 'منور السفينة 🤍', color: '#f8fafc', dark: '#94a3b8', sus: 30 },
+            { name: 'mouatez', role: 'Crewmate • أصفر', badge: 'طاقة الشلة 💛', color: '#facc15', dark: '#a16207', sus: 45 },
+            { name: 'jojo', role: 'Crewmate • موف', badge: 'أسطورة الموف 💜', color: '#a855f7', dark: '#6b21a8', sus: 55 },
+            { name: 'sojod', role: 'Crewmate • أسود', badge: 'الظل الصامت 🖤', color: '#334155', dark: '#0f172a', sus: 72 },
+            { name: 'chahd', role: 'Crewmate • وردي', badge: 'روح الجروب 🩷', color: '#f472b6', dark: '#be185d', sus: 25 },
+            { name: 'souliamene', role: 'Crewmate • أزرق', badge: 'الهادئ الخطير 💙', color: '#2563eb', dark: '#1e3a8a', sus: 50 },
+            { name: 'lina', role: 'Crewmate • رمادي', badge: 'تحقيقات ذكية 🩶', color: '#94a3b8', dark: '#475569', sus: 40 },
+            { name: 'nesma', role: 'Crewmate • بني', badge: 'ثابتة في المهام 🤎', color: '#92400e', dark: '#451a03', sus: 35 },
+            { name: 'rita', role: 'Crewmate • أحمر', badge: 'المشتبهة رقم 1 ❤️', color: '#ef4444', dark: '#991b1b', sus: 80 },
+            { name: 'mh', role: 'Crewmate • موزي', badge: 'الموزة الأسطورية 🍌', color: '#fef08a', dark: '#ca8a04', sus: 48 }
+        ];
+
+        let squadMembers = JSON.parse(localStorage.getItem(STORAGE_CREW_KEY) || JSON.stringify(defaultSquad));
+        let squadMemories = JSON.parse(localStorage.getItem(STORAGE_MEM_KEY) || JSON.stringify([
+            { icon: '🥇', title: 'أقوى كذبة في تاريخ الجروب', desc: 'لما أقنع الجميع أنه كان يسوي مهام في Electrical وهو أصلاً كان يخرج من الـ Vent قدام الكاميرا!' },
+            { icon: '💀', title: 'أغبى طرد في أول راوند', desc: 'طردنا الشخص البريء لمجرد إنه قال "أنا مش أنا" بصوت متوتر في المايك!' },
+            { icon: '🕵️‍♂️', title: 'أسرع كشف للـ Impostor', desc: 'جيم خلص في أقل من 30 ثانية بعد ما نسي القاتل يفتح الباب ودخل قدام الشلة كاملة!' }
+        ]));
+
+        const skeldRooms = ['Cafeteria', 'Electrical', 'MedBay', 'Admin', 'Reactor', 'Security', 'Navigation', 'Weapons', 'O2', 'Storage'];
+
+        function saveData() {
+            localStorage.setItem(STORAGE_CREW_KEY, JSON.stringify(squadMembers));
+            localStorage.setItem(STORAGE_MEM_KEY, JSON.stringify(squadMemories));
+        }
+
+        function crewmateSVG(fill, dark) {
+            return `
+                <svg viewBox="0 0 100 115" class="w-16 h-16 shrink-0 drop-shadow-md">
+                    <rect x="8" y="38" width="18" height="44" rx="8" fill="${dark}" stroke="#000" stroke-width="4.5"/>
+                    <path d="M24,38 C24,10 76,10 76,38 L76,94 C76,104 60,104 56,94 L56,84 L44,84 L44,94 C44,104 24,104 24,94 Z" fill="${fill}" stroke="#000" stroke-width="4.5"/>
+                    <ellipse cx="58" cy="40" rx="22" ry="13" fill="#bae6fd" stroke="#000" stroke-width="4.5"/>
+                    <ellipse cx="64" cy="35" rx="10" ry="4" fill="#ffffff" opacity="0.8"/>
+                </svg>
+            `;
+        }
+
+        function renderCrew() {
+            const grid = document.getElementById('crew-grid');
+            const badge = document.getElementById('crew-count-badge');
+            if (badge) badge.textContent = `${squadMembers.length} أعضاء`;
+
+            grid.innerHTML = squadMembers.map((m, idx) => `
+                <div class="space-card p-4 flex items-center gap-4 relative group">
+                    <button onclick="deleteMember(${idx})" title="حذف العضو" class="absolute top-2.5 left-2.5 w-6 h-6 rounded-full bg-slate-800/80 hover:bg-red-600 text-slate-300 hover:text-white text-[10px] opacity-0 group-hover:opacity-100 transition-all">✕</button>
+                    <div class="float-crew" style="animation-delay: -${(idx * 0.7) % 4}s;">
+                        ${crewmateSVG(m.color, m.dark)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-black text-base text-white truncate">${m.name}</h3>
+                        <p class="text-xs text-cyan-300 font-medium">${m.role || 'عضو في السفينة'}</p>
+                        <div class="mt-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-[11px] text-slate-200 border border-slate-700">
+                            ${m.badge || 'لاعب مميز 🚀'}
+                        </div>
+                        <div class="mt-2.5">
+                            <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                <span>نسبة الشك (SUS)</span>
+                                <span class="font-bold text-slate-200">${m.sus}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full" style="width: ${m.sus}%; background-color: ${m.sus > 65 ? '#ef4444' : m.color};"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteMember(idx) {
+            squadMembers.splice(idx, 1);
+            saveData();
+            renderCrew();
+            updateRadarPositions();
+        }
+
+        /* =====================================
+           2. رادار السفينة (Admin Table)
+        ====================================== */
+        function updateRadarPositions() {
+            const map = document.getElementById('radar-map');
+            if (!map) return;
+            const occupants = {};
+            skeldRooms.forEach(r => occupants[r] = []);
+            squadMembers.forEach(m => {
+                const room = skeldRooms[Math.floor(Math.random() * skeldRooms.length)];
+                occupants[room].push(m);
+            });
+            map.innerHTML = skeldRooms.map(room => `
+                <div class="bg-slate-900/90 border border-cyan-500/20 rounded-xl p-2.5 min-h-[74px] flex flex-col justify-between">
+                    <span class="text-[10px] font-mono text-cyan-300/80">${room}</span>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                        ${occupants[room].length ? occupants[room].map(m => `
+                            <span title="${m.name}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-800 border border-white/10 text-[10px] text-white">
+                                <span class="w-2 h-2 rounded-full" style="background:${m.color};"></span>${m.name}
+                            </span>
+                        `).join('') : '<span class="text-[10px] text-slate-600">—</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =====================================
+           3. المواقف المضحكة
+        ====================================== */
+        function renderMemories() {
+            const grid = document.getElementById('memories-grid');
+            if (!grid) return;
+            grid.innerHTML = squadMemories.map((mem, idx) => `
+                <div class="space-card p-5 relative group">
+                    <button onclick="deleteMemory(${idx})" class="absolute top-3 left-3 w-6 h-6 rounded-full bg-slate-800 hover:bg-red-600 text-slate-300 text-[10px] opacity-0 group-hover:opacity-100 transition-all">✕</button>
+                    <div class="text-3xl mb-2">${mem.icon || '⭐'}</div>
+                    <h4 class="font-black text-base text-white mb-1">${mem.title}</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">${mem.desc}</p>
+                </div>
+            `).join('');
+        }
+        function openAddMemoryModal() { document.getElementById('add-memory-modal').classList.remove('hidden'); }
+        function closeAddMemoryModal() { document.getElementById('add-memory-modal').classList.add('hidden'); }
+        function handleAddMemory(e) {
+            e.preventDefault();
+            const title = document.getElementById('mem-title').value.trim();
+            const desc = document.getElementById('mem-desc').value.trim();
+            squadMemories.unshift({ icon: '🔥', title, desc });
+            saveData();
+            renderMemories();
+            e.target.reset();
+            closeAddMemoryModal();
+        }
+        function deleteMemory(idx) {
+            squadMemories.splice(idx, 1);
+            saveData();
+            renderMemories();
+        }
+
+        /* =====================================
+           4. الصوت + شاشة الدخول + العداد
+        ====================================== */
+        let soundOn = true;
+        let audioCtx = null;
+        function playTone(freq = 520, dur = 0.12, type = 'sine', vol = 0.06) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+        }
+        function enterShip() {
+            startMusic();
+            playTone(440, 0.15, 'triangle', 0.08);
+            setTimeout(() => playTone(660, 0.2, 'sine', 0.08), 110);
+            document.getElementById('intro-screen').classList.add('hidden-intro');
+        }
+        function updateNightCountdown() {
+            const hEl = document.getElementById('cd-hours');
+            const mEl = document.getElementById('cd-mins');
+            const sEl = document.getElementById('cd-secs');
+            if (!hEl || !mEl || !sEl) return;
+            const now = new Date();
+            const target = new Date();
+            target.setHours(23, 0, 0, 0);
+            if (now >= target) target.setDate(target.getDate() + 1);
+            const diff = target - now;
+            hEl.textContent = String(Math.floor(diff / 3600000)).padStart(2, '0');
+            mEl.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            sEl.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateNightCountdown, 1000);
+
+        /* =====================================
+           5. الاجتماع الطارئ والتصويت
+        ====================================== */
+        function triggerEmergencyMeeting() {
+            playTone(260, 0.35, 'sawtooth', 0.06);
+            setTimeout(() => playTone(320, 0.35, 'sawtooth', 0.06), 180);
+            const list = document.getElementById('vote-list');
+            document.getElementById('vote-result').classList.add('hidden');
+            list.innerHTML = squadMembers.map((m, idx) => `
+                <button onclick="voteFor(${idx})" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 hover:bg-red-950/70 border border-slate-700 hover:border-red-500 transition-all text-right">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${m.color};"></span>
+                        <span class="text-xs font-bold text-white truncate">${m.name}</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-red-400">تصويت</span>
+                </button>
+            `).join('');
+            document.getElementById('emergency-modal').classList.remove('hidden');
+        }
+        function closeEmergencyModal() { document.getElementById('emergency-modal').classList.add('hidden'); }
+        function voteFor(idx) {
+            const m = squadMembers[idx];
+            const isImp = Math.random() > 0.45;
+            document.getElementById('vote-result-text').innerHTML = isImp
+                ? `🎉 أحسنتم! <strong>${m.name}</strong> كان هو الـ Impostor!`
+                : `😱 يا للأسف! <strong>${m.name}</strong> كان بريئاً تماماً!`;
+            document.getElementById('vote-result').classList.remove('hidden');
+            playTone(isImp ? 740 : 220, 0.25, 'triangle', 0.08);
+        }
+
+        /* =====================================
+           6. ميني جيم 1: مسح البطاقة (Swipe Card)
+        ====================================== */
+        const handle = document.getElementById('swipe-card-handle');
+        const track = document.getElementById('swipe-track');
+        let dragging = false, startX = 0, startTime = 0, currentOffset = 0;
+
+        function startDrag(clientX) {
+            dragging = true;
+            startX = clientX;
+            startTime = Date.now();
+            currentOffset = 0;
+        }
+        function moveDrag(clientX) {
+            if (!dragging) return;
+            const maxSlide = track.clientWidth - handle.clientWidth - 16;
+            const delta = Math.max(0, Math.min(maxSlide, startX - clientX));
+            currentOffset = delta;
+            handle.style.transform = `translateX(-${delta}px)`;
+        }
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+            const maxSlide = track.clientWidth - handle.clientWidth - 16;
+            const elapsed = Date.now() - startTime;
+            const msg = document.getElementById('swipe-message');
+            const status = document.getElementById('swipe-status');
+
+            if (currentOffset >= maxSlide * 0.85) {
+                if (elapsed < 280) {
+                    msg.textContent = '⚠️ سريع جداً! حاول السحب ببطء أكثر';
+                    status.textContent = 'فشل';
+                } else {
+                    msg.textContent = '✅ ACCEPTED! تم قبول البطاقة بنجاح';
+                    status.textContent = 'مكتمل ✓';
+                    markMissionComplete('swipe');
+                    status.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+                    playTone(880, 0.18, 'sine', 0.08);
+                }
+            } else {
+                msg.textContent = '❌ اسحب البطاقة حتى النهاية!';
+            }
+            handle.style.transform = 'translateX(0px)';
+        }
+        handle.addEventListener('mousedown', e => startDrag(e.clientX));
+        window.addEventListener('mousemove', e => moveDrag(e.clientX));
+        window.addEventListener('mouseup', endDrag);
+        handle.addEventListener('touchstart', e => startDrag(e.touches[0].clientX));
+        window.addEventListener('touchmove', e => moveDrag(e.touches[0].clientX));
+        window.addEventListener('touchend', endDrag);
+
+        /* =====================================
+           7. ميني جيم 2: توصيل الأسلاك (Fix Wiring)
+        ====================================== */
+        let selectedWire = null, connectedWires = 0;
+        function selectWire(color, btn) {
+            if (btn.disabled) return;
+            document.querySelectorAll('#wires-left button').forEach(b => b.classList.remove('ring-4', 'ring-white'));
+            selectedWire = { color, btn };
+            btn.classList.add('ring-4', 'ring-white');
+            playTone(440, 0.08);
+        }
+        function matchWire(color, btn) {
+            if (!selectedWire || btn.disabled) return;
+            if (selectedWire.color === color) {
+                selectedWire.btn.disabled = true;
+                btn.disabled = true;
+                selectedWire.btn.style.opacity = '0.35';
+                btn.style.opacity = '0.35';
+                selectedWire.btn.classList.remove('ring-4', 'ring-white');
+                selectedWire = null;
+                connectedWires++;
+                const st = document.getElementById('wire-status');
+                st.textContent = `${connectedWires} / 3 متصل`;
+                playTone(720, 0.14);
+                if (connectedWires === 3) {
+                    st.textContent = 'مكتمل ✓';
+                    markMissionComplete('wires');
+                    st.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+                }
+            } else {
+                playTone(180, 0.18, 'sawtooth');
+            }
+        }
+        function resetWires() {
+            completedMissions.delete('wires');
+            updateMissionProgress();
+            selectedWire = null;
+            connectedWires = 0;
+            document.querySelectorAll('.wire-node').forEach(b => {
+                b.disabled = false;
+                b.style.opacity = '1';
+                b.classList.remove('ring-4', 'ring-white');
+            });
+            const st = document.getElementById('wire-status');
+            st.textContent = '0 / 3 متصل';
+            st.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+        }
+
+        /* =====================================
+           8. خلفية النجوم المتحركة
+        ====================================== */
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function resizeSpace() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.4,
+                s: Math.random() * 0.45 + 0.1
+            }));
+        }
+        function drawSpace() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(st => {
+                ctx.globalAlpha = 0.4 + Math.random() * 0.5;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fill();
+                st.y += st.s;
+                if (st.y > canvas.height) {
+                    st.y = -2;
+                    st.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(drawSpace);
+        }
+        window.addEventListener('resize', resizeSpace);
+
+        window.onload = function () {
+            resizeSpace();
+            drawSpace();
+            renderCrew();
+            updateRadarPositions();
+            renderMemories();
+            updateNightCountdown();
+        };
+    </script>
+<script>
+        // مهام السفينة الإضافية
+        const missionDefinitions = [
+            { id: 'frequency', icon: '📻', title: 'اضبط التردد', desc: 'حرّك المؤشر حتى يطابق تردد الإشارة المطلوب.' },
+            { id: 'engine', icon: '🔢', title: 'رتّب المحرك', desc: 'حرّك المؤشرين حتى يصطفّا مع الخط الأخضر في المنتصف.' },
+            { id: 'filter', icon: '🌿', title: 'نظّف فلتر الأكسجين', desc: 'اضغط على الشوائب لإزالتها من الفلتر.' },
+            { id: 'scan', icon: '🩺', title: 'المسح الطبي', desc: 'ابدأ الفحص وانتظر حتى يكتمل شريط التقدم.' },
+            { id: 'course', icon: '🗺️', title: 'حدّد المسار', desc: 'انتقل إلى الهدف عبر الخلايا المتجاورة وتجنب الخلايا المغلقة.' },
+            { id: 'garbage', icon: '🗑️', title: 'أفرغ النفايات', desc: 'حرّك ذراع التفريغ إلى النهاية ثم اضغط زر التفريغ.' }
+        ];
+        const completedMissions = new Set();
+        const missionCleanups = new Map();
+        const missionNames = { swipe: 'مسح البطاقة', wires: 'توصيل الأسلاك' };
+        const totalMissions = missionDefinitions.length + Object.keys(missionNames).length;
+        function updateMissionProgress() {
+            const counter = document.getElementById('mission-count');
+            const bar = document.getElementById('mission-progress');
+            if (counter) counter.textContent = `${completedMissions.size} / ${totalMissions} مكتملة`;
+            if (bar) {
+                bar.style.width = `${completedMissions.size / totalMissions * 100}%`;
+                bar.parentElement.setAttribute('aria-valuenow', completedMissions.size);
+            }
+        }
+        function markMissionComplete(id) {
+            if (completedMissions.has(id)) return;
+            completedMissions.add(id);
+            updateMissionProgress();
+            const status = document.getElementById(`mission-status-${id}`);
+            if (status) {
+                status.textContent = 'مكتملة ✓';
+                status.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+            }
+            if (missionDefinitions.some(m => m.id === id)) playTone(820, .16, 'sine', .07);
+        }
+        function feedback(id, message) {
+            document.getElementById(`feedback-${id}`).textContent = message;
+        }
+        function restartMission(id) {
+            if (missionCleanups.has(id)) {
+                missionCleanups.get(id)();
+                missionCleanups.delete(id);
+            }
+            completedMissions.delete(id);
+            updateMissionProgress();
+            const status = document.getElementById(`mission-status-${id}`);
+            status.textContent = 'في الانتظار';
+            status.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+            feedback(id, '');
+            const panel = document.getElementById(`panel-${id}`);
+            panel.innerHTML = '';
+            missionInitializers[id](panel);
+        }
+        function finishTask(id, message) {
+            feedback(id, message);
+            markMissionComplete(id);
+        }
+        const missionInitializers = {
+            frequency(panel) {
+                const target = 25 + Math.floor(Math.random() * 51);
+                panel.innerHTML = `
+                    <div class="flex justify-between text-xs text-cyan-300"><span>التردد المطلوب</span><b dir="ltr">${target} MHz</b></div>
+                    <input aria-label="ضبط التردد" class="mission-range mt-3" type="range" min="0" max="100" value="0">
+                    <div class="text-center font-mono text-white" dir="ltr"><span>0</span> MHz</div>`;
+                const slider = panel.querySelector('input');
+                slider.addEventListener('input', () => {
+                    panel.querySelector('.font-mono span').textContent = slider.value;
+                    if (Number(slider.value) === target) {
+                        slider.disabled = true;
+                        finishTask('frequency', '✓ تم ضبط الإشارة بنجاح');
+                    } else {
+                        const distance = Math.abs(Number(slider.value) - target);
+                        feedback('frequency', distance <= 5 ? 'الإشارة قريبة جدًا' : distance <= 15 ? 'الإشارة متوسطة' : 'الإشارة ضعيفة');
+                    }
+                });
+            },
+            engine(panel) {
+                const positions = [10 + Math.floor(Math.random() * 25), 65 + Math.floor(Math.random() * 25)];
+                panel.innerHTML = positions.map((position, i) => `
+                    <div class="text-center mb-3">
+                        <div class="text-xs text-slate-300">المؤشر ${i + 1}</div>
+                        <div class="engine-track my-2" dir="ltr"><div class="engine-marker" style="left:${position}%"></div></div>
+                        <input aria-label="موضع المؤشر ${i + 1}" type="range" min="0" max="100" value="${position}" class="mission-range">
+                    </div>`).join('');
+                const sliders = [...panel.querySelectorAll('input')];
+                sliders.forEach(slider => slider.addEventListener('input', () => {
+                    slider.parentElement.querySelector('.engine-marker').style.left = slider.value + '%';
+                    if (sliders.every(s => Math.abs(Number(s.value) - 50) <= 2)) {
+                        sliders.forEach(s => s.disabled = true);
+                        finishTask('engine', '✓ تمت محاذاة المحرك');
+                    } else feedback('engine', 'حرّك المؤشرين إلى الخط الأخضر');
+                }));
+            },
+            filter(panel) {
+                const icons = ['🍂', '🪨', '🍃', '🟤', '🍂', '🪨'];
+                panel.innerHTML = '<div class="grid grid-cols-3 gap-2"></div>';
+                const grid = panel.firstElementChild;
+                let remaining = icons.length;
+                icons.forEach((icon, i) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'mission-action text-2xl';
+                    button.textContent = icon;
+                    button.setAttribute('aria-label', `إزالة الشائبة ${i + 1}`);
+                    button.addEventListener('click', () => {
+                        button.disabled = true;
+                        button.textContent = '✓';
+                        remaining--;
+                        if (!remaining) finishTask('filter', '✓ الفلتر نظيف');
+                        else feedback('filter', `بقيت ${remaining} شوائب`);
+                    }, { once: true });
+                    grid.appendChild(button);
+                });
+            },
+            scan(panel) {
+                panel.innerHTML = `
+                    <div class="h-3 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-cyan-400" style="width:0%"></div></div>
+                    <div class="text-center text-xs text-cyan-300 mt-2" dir="ltr">0%</div>
+                    <button type="button" class="mission-action mt-3 w-full">ابدأ الفحص</button>`;
+                const bar = panel.querySelector('.bg-cyan-400');
+                const percent = panel.querySelector('[dir="ltr"]');
+                const button = panel.querySelector('button');
+                button.addEventListener('click', () => {
+                    button.disabled = true;
+                    button.textContent = 'جارٍ الفحص…';
+                    const start = Date.now();
+                    const timer = setInterval(() => {
+                        const value = Math.min(100, Math.floor((Date.now() - start) / 40));
+                        bar.style.width = value + '%';
+                        percent.textContent = value + '%';
+                        if (value === 100) {
+                            clearInterval(timer);
+                            missionCleanups.delete('scan');
+                            button.textContent = 'اكتمل الفحص';
+                            finishTask('scan', '✓ اكتمل المسح الطبي');
+                        }
+                    }, 80);
+                    missionCleanups.set('scan', () => clearInterval(timer));
+                }, { once: true });
+            },
+            course(panel) {
+                const blocked = new Set([5, 6, 9]);
+                const start = 12, goal = 3;
+                let current = start, visited = new Set([start]);
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-4 gap-1 max-w-[230px] mx-auto';
+                grid.dir = 'ltr';
+                panel.appendChild(grid);
+                function draw() {
+                    grid.innerHTML = '';
+                    for (let i = 0; i < 16; i++) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        const adjacent = Math.abs(Math.floor(i / 4) - Math.floor(current / 4)) + Math.abs(i % 4 - current % 4) === 1;
+                        button.className = 'mission-grid-cell' + (i === current ? ' current' : '') + (i === goal ? ' goal' : '') + (blocked.has(i) ? ' blocked' : '');
+                        button.textContent = i === current ? '🚀' : blocked.has(i) ? '×' : i === goal ? '★' : visited.has(i) ? '•' : '·';
+                        button.setAttribute('aria-label', `صف ${Math.floor(i / 4) + 1}، عمود ${i % 4 + 1}`);
+                        button.disabled = !adjacent || blocked.has(i) || completedMissions.has('course');
+                        button.addEventListener('click', () => {
+                            current = i;
+                            visited.add(i);
+                            if (current === goal) finishTask('course', '✓ وصلت السفينة إلى الهدف');
+                            draw();
+                        });
+                        grid.appendChild(button);
+                    }
+                }
+                draw();
+            },
+            garbage(panel) {
+                panel.innerHTML = `
+                    <div class="text-xs text-slate-300 text-center">ذراع التفريغ</div>
+                    <input aria-label="ذراع التفريغ" class="mission-range mt-3" type="range" min="0" max="100" value="0">
+                    <div class="text-center font-mono text-cyan-300" dir="ltr">0%</div>
+                    <button type="button" class="mission-action mt-3 w-full" disabled>تفريغ</button>`;
+                const slider = panel.querySelector('input');
+                const button = panel.querySelector('button');
+                slider.addEventListener('input', () => {
+                    panel.querySelector('.font-mono').textContent = slider.value + '%';
+                    button.disabled = Number(slider.value) !== 100;
+                });
+                button.addEventListener('click', () => {
+                    slider.disabled = true;
+                    button.disabled = true;
+                    finishTask('garbage', '✓ تم تفريغ النفايات');
+                }, { once: true });
+            }
+        };
+        function initMissions() {
+            const grid = document.getElementById('missions-grid');
+            missionDefinitions.forEach(m => {
+                const card = document.createElement('article');
+                card.className = 'space-card p-5 space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg font-black text-white">${m.icon} ${m.title}</h3>
+                        <span id="mission-status-${m.id}"></span>
+                    </div>
+                    <p class="text-sm text-slate-400">${m.desc}</p>
+                    <div class="mission-panel" id="panel-${m.id}"></div>
+                    <p class="mission-feedback" id="feedback-${m.id}" aria-live="polite"></p>
+                    <button type="button" class="text-xs font-bold text-cyan-300 hover:underline">↻ إعادة المهمة</button>`;
+                card.querySelector('button').addEventListener('click', () => restartMission(m.id));
+                grid.appendChild(card);
+                restartMission(m.id);
+            });
+            updateMissionProgress();
+        }
+        function resetAllMissions() {
+            completedMissions.clear();
+            resetWires();
+            document.getElementById('swipe-status').textContent = 'في الانتظار';
+            document.getElementById('swipe-status').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
+            document.getElementById('swipe-message').textContent = '';
+            missionDefinitions.forEach(m => restartMission(m.id));
+            updateMissionProgress();
+        }
+        initMissions();
+
+</script>
+<script>
+        // موسيقى فضائية أصلية للخلفية
+        let musicEnabled = true;
+        let musicTimer = null;
+        let musicBus = null;
+        let musicStep = 0;
+        let nextMusicTime = 0;
+        let drumNoise = null;
+        const musicBeat = 60 / 104;
+        const musicChords = [
+            [45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62],
+            [45, 57, 60, 64], [41, 57, 60, 65], [38, 57, 62, 65], [43, 55, 59, 62],
+            [41, 57, 60, 65], [48, 55, 60, 64], [45, 57, 60, 64], [40, 56, 59, 64],
+            [38, 57, 62, 65], [41, 57, 60, 65], [43, 55, 59, 62], [45, 57, 60, 64]
+        ];
+        const musicMelody = [
+            [[0,76,2],[3,72,1],[4,69,2],[6,72,2]],
+            [[0,77,3],[4,76,2],[6,72,2]],
+            [[0,74,2],[2,72,2],[5,67,1],[6,72,2]],
+            [[0,71,2],[3,74,2],[6,67,2]],
+            [[0,69,2],[2,72,1],[3,76,3],[6,79,2]],
+            [[0,77,2],[2,76,2],[4,72,2],[6,69,2]],
+            [[0,74,3],[4,77,2],[6,76,2]],
+            [[0,71,2],[3,74,2],[5,67,3]],
+            [[0,72,2],[2,77,2],[4,76,3],[7,72,1]],
+            [[0,74,2],[3,76,2],[5,79,2],[7,76,1]],
+            [[0,72,2],[2,69,2],[4,72,1],[5,76,3]],
+            [[0,71,2],[2,68,2],[4,71,2],[6,76,2]],
+            [[0,77,3],[3,74,1],[4,69,2],[6,74,2]],
+            [[0,72,2],[2,77,2],[4,76,2],[6,72,2]],
+            [[0,74,2],[2,71,2],[4,67,2],[6,71,2]],
+            [[0,69,4],[4,72,2],[6,69,2]]
+        ];
+        function musicNote(midi, time, duration, volume, type, bus, attack = .025) {
+            const oscillator = audioCtx.createOscillator();
+            const envelope = audioCtx.createGain();
+            oscillator.type = type;
+            oscillator.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+            envelope.gain.setValueAtTime(.0001, time);
+            envelope.gain.exponentialRampToValueAtTime(volume, time + attack);
+            envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
+            oscillator.connect(envelope);
+            envelope.connect(bus);
+            oscillator.start(time);
+            oscillator.stop(time + duration + .02);
+            oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+        }
+        function musicKick(time, bus) {
+            const oscillator = audioCtx.createOscillator();
+            const envelope = audioCtx.createGain();
+            oscillator.frequency.setValueAtTime(125, time);
+            oscillator.frequency.exponentialRampToValueAtTime(42, time + .14);
+            envelope.gain.setValueAtTime(.12, time);
+            envelope.gain.exponentialRampToValueAtTime(.0001, time + .19);
+            oscillator.connect(envelope);
+            envelope.connect(bus);
+            oscillator.start(time);
+            oscillator.stop(time + .2);
+            oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+        }
+        function musicHat(time, bus, level = .025) {
+            if (!drumNoise) {
+                drumNoise = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * .09), audioCtx.sampleRate);
+                const data = drumNoise.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            }
+            const source = audioCtx.createBufferSource();
+            const filter = audioCtx.createBiquadFilter();
+            const envelope = audioCtx.createGain();
+            source.buffer = drumNoise;
+            filter.type = 'highpass';
+            filter.frequency.value = 6500;
+            envelope.gain.setValueAtTime(level, time);
+            envelope.gain.exponentialRampToValueAtTime(.0001, time + .075);
+            source.connect(filter);
+            filter.connect(envelope);
+            envelope.connect(bus);
+            source.start(time);
+            source.stop(time + .08);
+            source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect(); };
+        }
+        function scheduleMusicStep(step, time, bus) {
+            const bar = Math.floor(step / 8) % 16;
+            const tick = step % 8;
+            const chord = musicChords[bar];
+            const eighth = musicBeat / 2;
+            if (tick === 0) {
+                chord.slice(1).forEach(note => musicNote(note, time, musicBeat * 3.8, .035, 'sine', bus, .18));
+                musicKick(time, bus);
+            }
+            if (tick === 4) musicKick(time, bus);
+            if ([0, 4, 6].includes(tick)) {
+                musicNote(chord[0] + (tick === 6 ? 12 : 0), time, eighth * 1.7, .11, 'triangle', bus);
+            }
+            if (tick % 2 === 1) {
+                const order = [1, 2, 3, 2];
+                musicNote(chord[order[(tick - 1) / 2]] + 12, time, eighth * .75, .035, 'sine', bus);
+            }
+            musicHat(time, bus, tick % 2 ? .023 : .012);
+            for (const [position, note, length] of musicMelody[bar]) {
+                if (position === tick) {
+                    musicNote(note, time, eighth * length * .88, .105, 'triangle', bus);
+                    musicNote(note, time + eighth * .75, eighth * length * .65, .018, 'sine', bus);
+                }
+            }
+        }
+        function updateMusicButton() {
+            const button = document.getElementById('music-btn');
+            if (!button) return;
+            button.textContent = musicEnabled ? '🎵' : '🎵̸';
+            button.title = musicEnabled ? 'إيقاف موسيقى الخلفية' : 'تشغيل موسيقى الخلفية';
+            button.setAttribute('aria-label', button.title);
+            button.setAttribute('aria-pressed', String(musicEnabled));
+        }
+        function startMusic() {
+            if (!musicEnabled || document.hidden || musicTimer !== null) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                musicBus = audioCtx.createGain();
+                musicBus.gain.value = .65;
+                musicBus.connect(audioCtx.destination);
+                nextMusicTime = audioCtx.currentTime + .08;
+                const bus = musicBus;
+                const schedule = () => {
+                    if (nextMusicTime < audioCtx.currentTime) nextMusicTime = audioCtx.currentTime + .03;
+                    while (nextMusicTime < audioCtx.currentTime + .22) {
+                        scheduleMusicStep(musicStep, nextMusicTime, bus);
+                        musicStep = (musicStep + 1) % 128;
+                        nextMusicTime += musicBeat / 2;
+                    }
+                };
+                schedule();
+                musicTimer = setInterval(schedule, 80);
+            } catch (e) {
+                stopMusic();
+                musicEnabled = false;
+                updateMusicButton();
+            }
+        }
+        function stopMusic() {
+            if (musicTimer !== null) clearInterval(musicTimer);
+            musicTimer = null;
+            if (musicBus && audioCtx) {
+                const bus = musicBus;
+                bus.gain.cancelScheduledValues(audioCtx.currentTime);
+                bus.gain.setTargetAtTime(.0001, audioCtx.currentTime, .025);
+                setTimeout(() => bus.disconnect(), 250);
+            }
+            musicBus = null;
+        }
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            if (musicEnabled) startMusic();
+            else stopMusic();
+            updateMusicButton();
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopMusic();
+            else if (musicEnabled && document.getElementById('intro-screen').classList.contains('hidden-intro')) startMusic();
+        });
+        updateMusicButton();
+
+</script>
+<script>
+        // إنشاء رمز QR لرابط الموقع داخل المتصفح
+        function makeSiteQr(value) {
+            const bytes = [...new TextEncoder().encode(value)];
+            const layouts = [
+                null, [19,7,1], [34,10,1], [55,15,1], [80,20,1], [108,26,1],
+                [136,18,2], [156,20,2], [194,24,2], [232,30,2], [274,18,4]
+            ];
+            const centers = [
+                [], [], [6,18], [6,22], [6,26], [6,30], [6,34],
+                [6,22,38], [6,24,42], [6,26,46], [6,28,50]
+            ];
+            let version = 1;
+            while (version <= 10 && 4 + (version < 10 ? 8 : 16) + bytes.length * 8 > layouts[version][0] * 8) version++;
+            if (version > 10) throw new Error('الرابط طويل جدًا. استخدم رابطًا أقصر.');
+            const [capacity, eccSize, blockCount] = layouts[version];
+            const bits = [];
+            function append(n, count) {
+                for (let i = count - 1; i >= 0; i--) bits.push((n >>> i) & 1);
+            }
+            append(4, 4);
+            append(bytes.length, version < 10 ? 8 : 16);
+            bytes.forEach(b => append(b, 8));
+            append(0, Math.min(4, capacity * 8 - bits.length));
+            while (bits.length % 8) bits.push(0);
+            let pad = 0;
+            while (bits.length < capacity * 8) append(pad++ % 2 ? 0x11 : 0xec, 8);
+            const data = [];
+            for (let i = 0; i < bits.length; i += 8) {
+                data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+            }
+            function multiply(a, b) {
+                let result = 0;
+                for (let i = 7; i >= 0; i--) {
+                    result = (result << 1) ^ ((result >>> 7) * 0x11d);
+                    result ^= ((b >>> i) & 1) * a;
+                }
+                return result;
+            }
+            const divisor = Array(eccSize).fill(0);
+            divisor[eccSize - 1] = 1;
+            let root = 1;
+            for (let i = 0; i < eccSize; i++) {
+                for (let j = 0; j < eccSize; j++) {
+                    divisor[j] = multiply(divisor[j], root) ^ (j + 1 < eccSize ? divisor[j + 1] : 0);
+                }
+                root = multiply(root, 2);
+            }
+            function parity(block) {
+                const remainder = Array(eccSize).fill(0);
+                for (const byte of block) {
+                    const factor = byte ^ remainder.shift();
+                    remainder.push(0);
+                    for (let i = 0; i < eccSize; i++) remainder[i] ^= multiply(divisor[i], factor);
+                }
+                return remainder;
+            }
+            const blocks = [], checks = [];
+            const shortSize = Math.floor(capacity / blockCount);
+            const longCount = capacity % blockCount;
+            let offset = 0;
+            for (let i = 0; i < blockCount; i++) {
+                const length = shortSize + (i >= blockCount - longCount ? 1 : 0);
+                const block = data.slice(offset, offset + length);
+                offset += length;
+                blocks.push(block);
+                checks.push(parity(block));
+            }
+            const words = [];
+            for (let i = 0; i <= shortSize; i++) for (const block of blocks) if (i < block.length) words.push(block[i]);
+            for (let i = 0; i < eccSize; i++) for (const check of checks) words.push(check[i]);
+            const size = version * 4 + 17;
+            const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+            const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+            function set(x, y, dark) {
+                if (x < 0 || y < 0 || x >= size || y >= size) return;
+                matrix[y][x] = Boolean(dark);
+                reserved[y][x] = true;
+            }
+            for (let i = 0; i < size; i++) {
+                set(6, i, i % 2 === 0);
+                set(i, 6, i % 2 === 0);
+            }
+            function finder(cx, cy) {
+                for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+                    const d = Math.max(Math.abs(dx), Math.abs(dy));
+                    set(cx + dx, cy + dy, d !== 2 && d !== 4);
+                }
+            }
+            finder(3, 3);
+            finder(size - 4, 3);
+            finder(3, size - 4);
+            const positions = centers[version];
+            for (let i = 0; i < positions.length; i++) for (let j = 0; j < positions.length; j++) {
+                if ((i === 0 && j === 0) || (i === 0 && j === positions.length - 1) || (j === 0 && i === positions.length - 1)) continue;
+                for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+                    set(positions[i] + dx, positions[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+                }
+            }
+            function bit(n, i) { return ((n >>> i) & 1) !== 0; }
+            const formatData = 8;
+            let rem = formatData;
+            for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+            const format = ((formatData << 10) | rem) ^ 0x5412;
+            for (let i = 0; i <= 5; i++) set(8, i, bit(format, i));
+            set(8, 7, bit(format, 6)); set(8, 8, bit(format, 7)); set(7, 8, bit(format, 8));
+            for (let i = 9; i < 15; i++) set(14 - i, 8, bit(format, i));
+            for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(format, i));
+            for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(format, i));
+            set(8, size - 8, true);
+            if (version >= 7) {
+                let v = version;
+                for (let i = 0; i < 12; i++) v = (v << 1) ^ ((v >>> 11) * 0x1f25);
+                const info = (version << 12) | v;
+                for (let i = 0; i < 18; i++) {
+                    const a = size - 11 + i % 3, b = Math.floor(i / 3);
+                    set(a, b, bit(info, i)); set(b, a, bit(info, i));
+                }
+            }
+            let index = 0;
+            for (let right = size - 1; right >= 1; right -= 2) {
+                if (right === 6) right = 5;
+                for (let vert = 0; vert < size; vert++) {
+                    const y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+                    for (let j = 0; j < 2; j++) {
+                        const x = right - j;
+                        if (reserved[y][x]) continue;
+                        const dark = index < words.length * 8 && bit(words[index >>> 3], 7 - (index & 7));
+                        matrix[y][x] = dark !== ((x + y) % 2 === 0);
+                        index++;
+                    }
+                }
+            }
+            let path = '';
+            for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+                if (matrix[y][x]) path += `M${x + 4} ${y + 4}h1v1h-1z`;
+            }
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size + 8} ${size + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="black"/></svg>`;
+        }
+        function displaySiteQr(url) {
+            const area = document.getElementById('site-qr-image');
+            const message = document.getElementById('site-qr-message');
+            const download = document.getElementById('site-qr-download');
+            try {
+                const parsed = new URL(url);
+                if (!['https:', 'http:'].includes(parsed.protocol) || ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)) {
+                    throw new Error('أدخل رابط الموقع المنشور الذي يمكن فتحه من جهاز آخر.');
+                }
+                const svg = makeSiteQr(parsed.href);
+                area.innerHTML = svg;
+                area.hidden = false;
+                download.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                download.hidden = false;
+                message.textContent = 'امسح الرمز لفتح الموقع.';
+            } catch (error) {
+                area.innerHTML = '';
+                area.hidden = true;
+                download.hidden = true;
+                message.textContent = error.message || 'الرابط غير صالح.';
+            }
+        }
+        const qrForm = document.getElementById('site-qr-form');
+        qrForm.addEventListener('submit', event => {
+            event.preventDefault();
+            displaySiteQr(document.getElementById('site-qr-url').value.trim());
+        });
+        if (['http:', 'https:'].includes(location.protocol) && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+            document.getElementById('site-qr-url').value = location.href.split('#')[0];
+            displaySiteQr(location.href.split('#')[0]);
+        }
+
+</script>
+<script>
+        let playerId = null, publicPlayerId = null, shownMeeting = null, votedMeeting = null, liveMeeting = null;
+        let localMode = false, enteredName = '', liveTimer = null;
+        function connectionError(message) {
+            return Object.assign(new Error(message), { connection: true });
+        }
+        const taskLabels = {
+            swipe: 'مسح البطاقة', wires: 'توصيل الأسلاك', frequency: 'اضبط التردد',
+            engine: 'رتّب المحرك', filter: 'نظّف فلتر الأكسجين', scan: 'المسح الطبي',
+            course: 'حدّد المسار', garbage: 'أفرغ النفايات'
+        };
+        async function api(route, data) {
+            if (location.protocol === 'file:') {
+                throw connectionError('الملف المحلي يعمل دون اتصال بخادم اللاعبين.');
+            }
+            let response;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 12000);
+            try {
+                response = await fetch('/api/' + route, {
+                    method: data ? 'POST' : 'GET',
+                    headers: data ? { 'Content-Type': 'application/json' } : {},
+                    body: data ? JSON.stringify(data) : undefined,
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+            } catch {
+                throw connectionError('تعذر الاتصال بالخادم.');
+            } finally { clearTimeout(timeout); }
+            if (response.status === 404 || response.status >= 500 ||
+                !response.headers.get('content-type')?.includes('application/json')) {
+                throw connectionError('خادم اللاعبين غير متاح على هذا الرابط.');
+            }
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'تعذر الاتصال');
+            return result;
+        }
+        function liveMessage(message) {
+            document.getElementById('live-message').textContent = message;
+        }
+        function enterLocalMode(name) {
+            localMode = true;
+            enteredName = name;
+            playerId = 'local';
+            publicPlayerId = 'local';
+            const list = document.getElementById('live-players');
+            list.replaceChildren();
+            const row = document.createElement('div');
+            row.className = 'live-player';
+            row.textContent = name + ' (أنت)';
+            list.appendChild(row);
+            liveMessage('وضع محلي · المهمات والتصويت لا يصلان إلى Render.');
+            document.getElementById('reconnect-live').hidden = location.protocol === 'file:';
+        }
+        async function connectLive(name) {
+            let saved = null;
+            try { saved = JSON.parse(sessionStorage.getItem('squad-player')); } catch {}
+            if (saved && saved.name === name) {
+                try {
+                    publicPlayerId = (await api('heartbeat', { id: saved.id })).publicId;
+                    playerId = saved.id;
+                } catch (e) { if (e.connection) throw e; }
+            }
+            if (!playerId || playerId === 'local') {
+                const joined = await api('join', { name });
+                playerId = joined.id;
+                publicPlayerId = joined.publicId;
+            }
+            try { sessionStorage.setItem('squad-player', JSON.stringify({ id: playerId, name })); } catch {}
+            localMode = false;
+            document.getElementById('reconnect-live').hidden = true;
+            await refreshLive();
+            if (!liveTimer) liveTimer = setInterval(refreshLive, 3000);
+        }
+        async function reconnectLive() {
+            playerId = null;
+            try { await connectLive(enteredName); }
+            catch { enterLocalMode(enteredName); }
+        }
+        const enterOfflineShip = enterShip;
+        window.enterShip = async function() {
+            const name = document.getElementById('player-name').value.trim();
+            const error = document.getElementById('entry-error');
+            if (!name) { error.textContent = 'اكتب اسمك أولًا'; return; }
+            const button = document.getElementById('enter-live');
+            button.disabled = true;
+            error.textContent = 'جارٍ الاتصال بالخادم…';
+            enteredName = name;
+            try {
+                await connectLive(name);
+                error.textContent = '';
+                enterOfflineShip();
+            } catch (e) {
+                if (e.connection) {
+                    enterLocalMode(name);
+                    error.textContent = '';
+                    enterOfflineShip();
+                } else error.textContent = e.message || 'تعذر الاتصال بالخادم';
+            } finally { button.disabled = false; }
+        };
+        async function refreshLive() {
+            if (!playerId || localMode) return;
+            try {
+                await api('heartbeat', { id: playerId });
+                const state = await api('state');
+                const list = document.getElementById('live-players');
+                list.replaceChildren();
+                for (const p of state.players) {
+                    const row = document.createElement('div');
+                    row.className = 'live-player';
+                    row.textContent = p.name + (p.id === publicPlayerId ? ' (أنت)' : '');
+                    list.appendChild(row);
+                }
+                liveMeeting = state.meeting;
+                if (liveMeeting && liveMeeting.id !== shownMeeting) showLiveMeeting(state);
+                if (!liveMeeting && shownMeeting) {
+                    closeEmergencyModal();
+                    shownMeeting = null;
+                }
+                liveMessage('متصل · ' + state.players.length + ' لاعب');
+            } catch (e) { liveMessage('تعذر تحديث الجلسة. أعد تحميل الصفحة إذا استمر الاتصال.'); }
+        }
+        async function chooseTask(task, done = false) {
+            if (!playerId || !task) return;
+            if (localMode) { liveMessage('وضع محلي · ' + task + (done ? ' ✓' : '')); return; }
+            try {
+                await api('task', { id: playerId, task, done });
+                await refreshLive();
+            } catch (e) { liveMessage(e.message); }
+        }
+        const taskSelect = document.getElementById('task-choice');
+        taskSelect.addEventListener('change', () => chooseTask(taskSelect.value));
+        const localMarkComplete = markMissionComplete;
+        window.markMissionComplete = function(id) {
+            localMarkComplete(id);
+            if (taskSelect.value === taskLabels[id]) chooseTask(taskLabels[id], true);
+        };
+        async function triggerLiveMeeting() {
+            if (!playerId) return;
+            if (localMode) {
+                showLiveMeeting({ meeting: { id: 'local' }, players: [{ id: 'local', name: enteredName }] });
+                return;
+            }
+            try {
+                await api('meeting', { id: playerId });
+                const state = await api('state');
+                if (state.meeting) showLiveMeeting(state);
+            }
+            catch (e) { liveMessage(e.message); }
+        }
+        window.triggerEmergencyMeeting = triggerLiveMeeting;
+        function showLiveMeeting(state) {
+            shownMeeting = state.meeting.id;
+            const list = document.getElementById('vote-list');
+            list.replaceChildren();
+            document.getElementById('vote-result').classList.add('hidden');
+            for (const p of [...state.players, { id: 'skip', name: 'تخطي التصويت' }]) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'live-player';
+                button.textContent = p.name;
+                button.disabled = votedMeeting === shownMeeting;
+                button.addEventListener('click', async () => {
+                    try {
+                        if (!localMode) await api('vote', { id: playerId, meeting: shownMeeting, target: p.id });
+                        votedMeeting = shownMeeting;
+                        for (const b of list.querySelectorAll('button')) b.disabled = true;
+                        document.getElementById('vote-result-text').textContent = '✓ تم تسجيل صوتك';
+                        document.getElementById('vote-result').classList.remove('hidden');
+                    } catch (e) {
+                        document.getElementById('vote-result-text').textContent = e.message;
+                        document.getElementById('vote-result').classList.remove('hidden');
+                    }
+                });
+                list.appendChild(button);
+            }
+            document.getElementById('emergency-modal').classList.remove('hidden');
+        }
+
+</script>
+</body>
+</html>
